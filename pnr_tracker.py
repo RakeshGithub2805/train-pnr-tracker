@@ -5,7 +5,7 @@ from pathlib import Path
 
 import requests
 
-API_URL = os.getenv("QRAIL_API_URL") or "https://api.qrail.in/api/v1/trains/pnr/status"
+API_URL = os.getenv("QRAIL_API_URL") or "https://api.qrail.in/api/v3/trains/pnr/status"
 API_KEY = os.environ["QRAIL_API_KEY"]
 PNR_NUMBER = os.environ["PNR_NUMBER"]
 BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
