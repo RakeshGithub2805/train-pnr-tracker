@@ -20,6 +20,8 @@ def send_telegram(message: str) -> None:
         json={"chat_id": CHAT_ID, "text": message},
         timeout=30,
     )
+    print("HTTP Status:", response.status_code)
+    print("Qrail Response:", response.text)
     response.raise_for_status()
 
 
