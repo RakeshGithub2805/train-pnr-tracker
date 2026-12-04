@@ -1,0 +1,49 @@
+name: Daily PNR Tracker
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 02:30 UTC = 08:00 AM India time
+    - cron: "30 2 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  check-pnr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore previous PNR status
+        uses: actions/cache/restore@v4
+        with:
+          path: last_status.json
+          key: pnr-status-${{ github.run_id }}
+          restore-keys: |
+            pnr-status-
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check PNR and notify Telegram
+        env:
+          QRAIL_API_KEY: ${{ secrets.QRAIL_API_KEY }}
+          QRAIL_API_URL: ${{ secrets.QRAIL_API_URL }}
+          PNR_NUMBER: ${{ secrets.PNR_NUMBER }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python pnr_tracker.py
+
+      - name: Save latest PNR status
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: last_status.json
+          key: pnr-status-${{ github.run_id }}
